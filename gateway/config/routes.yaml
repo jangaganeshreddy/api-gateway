@@ -1,0 +1,64 @@
+# GatewayX - Route Configuration
+# Defines how requests are routed to backend services
+
+routes:
+  # Authentication Service (2 replicas for load balancing demo)
+  - path: /api/v1/auth
+    service: auth-service
+    strip_prefix: /api/v1
+    auth_required: false
+    rate_limit: 50/minute
+    targets:
+      - host: auth-service-1
+        port: 8001
+        weight: 1
+      - host: auth-service-2
+        port: 8002
+        weight: 1
+
+  # Product Service
+  - path: /api/v1/products
+    service: product-service
+    strip_prefix: /api/v1
+    auth_required: true
+    scopes_required:
+      - products:read
+    cache_ttl: 300
+    rate_limit: 100/minute
+    targets:
+      - host: product-service
+        port: 8003
+        weight: 1
+
+  # Order Service
+  - path: /api/v1/orders
+    service: order-service
+    strip_prefix: /api/v1
+    auth_required: true
+    scopes_required:
+      - orders:read
+      - orders:write
+    rate_limit: 50/minute
+    targets:
+      - host: order-service
+        port: 8004
+        weight: 1
+
+  # User Service
+  - path: /api/v1/users
+    service: user-service
+    strip_prefix: /api/v1
+    auth_required: true
+    scopes_required:
+      - users:read
+    rate_limit: 100/minute
+    targets:
+      - host: user-service
+        port: 8005
+        weight: 1
+
+# Default settings for all routes
+defaults:
+  connect_timeout: 5
+  read_timeout: 30
+  retries: 3

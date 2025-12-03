@@ -1,0 +1,22 @@
+# GatewayX - IP Filter Configuration
+# Control access based on IP addresses
+
+# Global deny list - blocked from ALL routes
+deny_list:
+  - 10.0.0.100
+  - 192.168.100.50
+  # Add malicious IPs here
+
+# Global allow list - always permitted (bypasses deny list)
+allow_list:
+  - 127.0.0.1
+  - 172.17.0.1  # Docker host
+
+# Admin routes - only these IPs can access /admin/*
+admin_allow_list:
+  - 127.0.0.1
+  - 192.168.1.0/24  # Local network CIDR
+
+# Rate limit bypass - these IPs skip rate limiting
+rate_limit_bypass:
+  - 127.0.0.1

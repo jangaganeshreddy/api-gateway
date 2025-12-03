@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+
+  gateway:
+    build: ./gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_HOST=redis
+      - JWT_SECRET=${JWT_SECRET}
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./gateway/config:/app/config
+
+  auth-service-1:
+    build: ./services/auth_service
+    ports:
+      - "8001:8001"
+    environment:
+      - JWT_SECRET=${JWT_SECRET}
+
+  auth-service-2:
+    build: ./services/auth_service
+    ports:
+      - "8002:8001"
+    environment:
+      - JWT_SECRET=${JWT_SECRET}
+
+  product-service:
+    build: ./services/product_service
+    ports:
+      - "8003:8003"
+
+  order-service:
+    build: ./services/order_service
+    ports:
+      - "8004:8004"
+    environment:
+      - FLAKY_MODE=${FLAKY_MODE:-false}
+      - FAIL_RATE=${FAIL_RATE:-0.5}
+
+  user-service:
+    build: ./services/user_service
+    ports:
+      - "8005:8005"
+
+networks:
+  default:
+    name: gateway-network
